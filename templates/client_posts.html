@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row between" style="align-items: center; flex-wrap: wrap;">
+  <h2>{{ t('my_posts') }}</h2>
+  <a class="btn small" href="{{ url_for('client_post') }}">{{ t('post_need') }}</a>
+</div>
+
+{% for d in data %}
+  {% set has_quotes = (d.quotes | length) > 0 %}
+  {% if d.job.status == 'done' %}
+    {% set post_state = 'is-done' %}
+  {% elif d.job.status == 'accepted' %}
+    {% set post_state = 'is-accepted' %}
+  {% elif has_quotes %}
+    {% set post_state = 'has-quote' %}
+  {% else %}
+    {% set post_state = 'is-empty' %}
+  {% endif %}
+  <section class="card post-card {{ post_state }} {{ 'hl' if highlight == d.job.id }}">
+    <div class="row between" style="align-items: center; flex-wrap: wrap;">
+      <strong>{{ d.job.card.title }}</strong>
+      <div class="row wrap" style="gap: 6px; align-items: center;">
+        {% if d.job.status == 'open' and has_quotes %}
+          <span class="badge sent">{{ t('quote_received') }} ({{ d.quotes | length }})</span>
+        {% else %}
+          <span class="badge {{ d.job.status }}">{{ d.job.status }}</span>
+        {% endif %}
+      </div>
+    </div>
+    {% if d.job.card.basic_draft %}<p class="hint">{{ t('basic_job_draft_note') }}</p>{% endif %}
+    {% if d.job.card.client_description %}<p>{{ d.job.card.client_description }}</p>{% endif %}
+    <div class="meta-grid">
+      {% if d.job.card.quantity %}<span class="meta-item">{{ d.job.card.quantity }}</span>{% endif %}
+      {% if d.job.card.budget_rs %}<span class="meta-item">Rs {{ '{:,}'.format(d.job.card.budget_rs[0]) }} - {{ '{:,}'.format(d.job.card.budget_rs[1]) }}</span>{% endif %}
+    </div>
+    {% if d.job.card.requirements %}
+      <div class="hint">{{ t('requires') }} {{ d.job.card.requirements | map(attribute='text') | join('; ') }}</div>
+    {% endif %}
+
+    {% for q in d.quotes %}
+      <div class="quote-row">
+        <span><strong>{{ q.entrepreneur.name }}</strong> &middot; Rs {{ '{:,.0f}'.format(q.body.total) }} &middot; {{ q.status }}</span>
+        <a class="btn alt small" href="{{ url_for('quotation_view', qid=q.id) }}">{{ t('view') }}</a>
+        {% if d.job.status == 'open' %}
+          <form method="post" action="{{ url_for('accept_quotation', qid=q.id) }}"><button class="btn small">{{ t('accept') }}</button></form>
+        {% endif %}
+        {% if d.job.status == 'accepted' and q.status == 'accepted' %}
+          <a class="btn small" href="{{ url_for('rate', jid=d.job.id) }}">{{ t('rate_work') }}</a>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="hint" style="margin-top: 8px;">{{ t('no_quotations_yet') }}</p>
+    {% endfor %}
+
+    {% if d.rating %}
+      <div class="card tip" style="margin: 10px 0 0; padding: 10px 12px;">
+        <strong>{{ t('rated') }} {{ d.rating['score'] }}/5:</strong> {{ d.rating['note'] }}
+      </div>
+    {% endif %}
+
+    {% if d.messages %}
+      <div class="msg-list" style="margin-top: 12px;">
+        {% for m in d.messages %}
+          <div class="msg-item {{ m.sender_role }}">
+            <div class="meta"><strong>{{ m.sender_name }}</strong> ({{ m.original_lang }})</div>
+            <div class="msg-text">{{ m.original_text }}</div>
+            <button type="button" class="tts-btn translate-btn"
+                    data-text="{{ m.original_text }}" data-source="{{ m.original_lang }}">{{ t('translate') }}</button>
+            <div class="translated-out meta" hidden></div>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <form method="post" action="{{ url_for('post_message', jid=d.job.id) }}" class="composer" style="margin-top: 10px;" data-loading>
+      <input type="hidden" name="sender_role" value="client">
+      <label class="sr-only" for="client-msg-{{ d.job.id }}">{{ t('message_placeholder') }}</label>
+      <input id="client-msg-{{ d.job.id }}" type="text" name="text" placeholder="{{ t('message_placeholder') }}" data-voice required>
+      <button type="submit" class="btn small" style="margin-top: 8px;">{{ t('send') }}</button>
+    </form>
+  </section>
+{% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+    <p>{{ t('no_posts_yet') }}</p>
+    <a class="btn small" href="{{ url_for('client_post') }}">{{ t('post_need') }}</a>
+  </div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('edit_profile') }}</h2>
+<p class="hint">{{ t('edit_profile_hint') }}</p>
+
+<form method="post" class="card" data-loading>
+  <h3>{{ t('business_readiness') }}</h3>
+  <div class="check-list">
+    <label class="check-item">
+      <input type="checkbox" name="udyam" value="1" {{ 'checked' if e.readiness.udyam }}>
+      <span>{{ t('i_now_have') }} <strong>{{ t('have_udyam') }}</strong></span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" name="gst" value="1" {{ 'checked' if e.readiness.gst }}>
+      <span>{{ t('i_now_have') }} <strong>{{ t('have_gst') }}</strong></span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" name="pan" value="1" {{ 'checked' if e.readiness.pan }}>
+      <span>{{ t('i_have') }} <strong>{{ t('have_pan') }}</strong></span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" name="bank_account" value="1" {{ 'checked' if e.readiness.bank_account }}>
+      <span>{{ t('i_have') }} <strong>{{ t('have_bank') }}</strong></span>
+    </label>
+    <label class="check-item">
+      <input type="checkbox" name="fssai" value="1" {{ 'checked' if e.readiness.fssai }}>
+      <span>{{ t('i_now_have') }} <strong>{{ t('have_fssai') }}</strong></span>
+    </label>
+  </div>
+
+  <label for="edit-certs">{{ t('certificates') }} ({{ t('certs_hint') }})</label>
+  <input id="edit-certs" type="text" name="certificates" value="{{ e.readiness.certificates | join(', ') }}">
+
+  <div class="grid2">
+    <label for="edit-turnover">{{ t('annual_turnover') }} ({{ t('lakh_rs') }})
+      <input id="edit-turnover" type="text" name="annual_turnover_lakh" value="{{ e.readiness.annual_turnover_lakh }}">
+    </label>
+    <label for="edit-capital">{{ t('working_capital') }} ({{ t('lakh_rs') }})
+      <input id="edit-capital" type="text" name="working_capital_lakh" value="{{ e.readiness.working_capital_lakh }}">
+    </label>
+  </div>
+
+  <h3 style="margin-top: 20px;">{{ t('capability_location') }}</h3>
+  <div class="grid2">
+    <label for="edit-district">{{ t('district') }}
+      <input id="edit-district" type="text" name="district" value="{{ e.district or '' }}">
+    </label>
+    <label for="edit-years">{{ t('years_experience') }}
+      <input id="edit-years" type="text" name="years_experience" value="{{ e.capability.years_experience }}">
+    </label>
+    <label for="edit-team">{{ t('team_size') }}
+      <input id="edit-team" type="number" min="1" name="team_size" value="{{ e.capability.team_size }}">
+    </label>
+    <label for="edit-largest">{{ t('largest_past_job') }} ({{ t('lakh_rs') }})
+      <input id="edit-largest" type="text" name="largest_past_job_lakh" value="{{ e.capability.largest_past_job_lakh }}">
+    </label>
+  </div>
+
+  <div class="row wrap" style="margin-top: 16px;">
+    <button type="submit" name="next" value="jobs" class="btn big">{{ t('save_and_recheck') }}</button>
+    <button type="submit" name="next" value="profile" class="btn alt">{{ t('save_back_profile') }}</button>
+    <a class="btn alt" href="{{ url_for('profile') }}">{{ t('cancel') }}</a>
+  </div>
+</form>
+{% endblock %}

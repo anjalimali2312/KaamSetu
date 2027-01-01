@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('rate_work') }}</h2>
+<p><strong>{{ job.card.title }}</strong></p>
+<form method="post" enctype="multipart/form-data" class="card" data-loading>
+  <label for="rate-score">{{ t('score_label') }}</label>
+  <select id="rate-score" name="score">{% for i in [5, 4, 3, 2, 1] %}<option value="{{ i }}">{{ i }} / 5</option>{% endfor %}</select>
+  <label for="rate-note">{{ t('short_note') }}</label>
+  <textarea id="rate-note" name="note" rows="3" data-voice placeholder="{{ t('type_message_hint') }}"></textarea>
+  <label for="rate-photos">{{ t('work_photos_optional') }}</label>
+  <input id="rate-photos" type="file" name="photos" accept="image/*" multiple>
+  <button class="btn big block" type="submit" style="margin-top: 12px;"><span class="btn-label">{{ t('send') }}</span></button>
+</form>
+{% endblock %}

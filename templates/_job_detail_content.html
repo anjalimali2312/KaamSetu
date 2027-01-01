@@ -1,0 +1,192 @@
+{% from "_macros.html" import badge, req_list %}
+
+{# Compute visible steps first so the summary count always matches "What to do" #}
+{% set shown_steps = plan.steps[:3] if (plan and plan.steps) else [] %}
+{% set unmet_list = match.requirements | selectattr('met', 'equalto', false) | list %}
+{% set step_n = (shown_steps | length) if shown_steps else (unmet_list | length) %}
+{% if applied %}
+  {% set summary_sentence = t('summary_applied') %}
+{% elif match.label == 'ready' %}
+  {% set summary_sentence = t('summary_ready') %}
+{% elif match.label == 'prepare' %}
+  {% set step_word = t('summary_prepare_step') if step_n == 1 else t('summary_prepare_steps') %}
+  {% if step_n > 0 %}
+    {% set summary_sentence = t('summary_prepare_prefix') ~ ' ' ~ step_n ~ ' ' ~ step_word %}
+  {% else %}
+    {% set summary_sentence = match.reason.split('.')[0] ~ '.' %}
+  {% endif %}
+{% else %}
+  {% set unmet_n = unmet_list | length %}
+  {% if unmet_n == 1 %}
+    {% set summary_sentence = t('summary_not_eligible_prefix') ~ ' ' ~ t('summary_not_eligible_one') %}
+  {% elif unmet_n > 1 %}
+    {% set summary_sentence = t('summary_not_eligible_prefix') ~ ' ' ~ unmet_n ~ ' ' ~ t('summary_not_eligible_many') %}
+  {% else %}
+    {% set summary_sentence = t('summary_not_eligible_prefix') %}
+  {% endif %}
+{% endif %}
+
+<div class="job-detail-root"
+     data-listen-label="{{ t('listen') }}"
+     data-stop-label="{{ t('stop') }}"
+     data-what-to-do="{{ t('what_to_do') }}"
+     data-step-word="{{ t('step_word') }}"
+     data-speech-lang="{{ speech_lang }}">
+
+  <section class="card summary-hero {{ match.label }}" style="margin-top: 0;">
+    <div class="job-head">
+      <h2>{{ job.card.title }}</h2>
+      {{ badge('applied' if applied else match.label, t) }}
+    </div>
+
+    <p id="top-summary-text" class="summary-sentence">{{ summary_sentence }}</p>
+    {% if job.card.basic_draft %}<p class="hint">{{ t('basic_job_draft_note') }}</p>{% endif %}
+    {% if job.card.client_description %}<p>{{ job.card.client_description }}</p>{% endif %}
+
+    <button type="button" id="summary-listen-btn" class="listen-btn" hidden>
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+      </svg>
+      <span>{{ t('listen') }}</span>
+    </button>
+
+    <ul class="hero-details-list">
+      {% if job.card.quantity %}<li class="meta-item">{{ job.card.quantity }}</li>{% endif %}
+      {% if job.card.location %}<li class="meta-item">{{ job.card.location }}</li>{% endif %}
+      {% if job.card.budget_rs %}<li class="meta-item">Rs {{ '{:,}'.format(job.card.budget_rs[0]) }} - {{ '{:,}'.format(job.card.budget_rs[1]) }}</li>{% endif %}
+      {% if job.card.deadline %}<li class="meta-item">{{ t('by_deadline') }} {{ job.card.deadline }}</li>{% endif %}
+      <li class="meta-item">{{ t('source_tender') if job.source == 'tender' else t('source_private') }}</li>
+    </ul>
+  </section>
+
+  {% if shown_steps %}
+    {% set has_unverified = (shown_steps | rejectattr('verified_on') | list | length) > 0 %}
+    <section class="card">
+      <div class="row between" style="align-items: center;">
+        <h3>{{ t('what_to_do') }}</h3>
+        {% if config.DEBUG and plan.retrieval_backend %}
+          <span class="meta">retrieval: {{ plan.retrieval_backend }}</span>
+        {% endif %}
+      </div>
+
+      <ol class="stepper">
+        {% for s in shown_steps %}
+          {% set one_line = (s.how.split('.')[0].strip() ~ '.') if s.how else '' %}
+          <li>
+            <div class="stepper-body">
+              <div class="step-title">{{ s.title }}</div>
+              {% if one_line %}<p class="step-oneline">{{ one_line }}</p>{% endif %}
+              {% if s.how or s.official_link or s.verified_on %}
+                <details class="step-how">
+                  <summary>{{ t('how_expand') }}</summary>
+                  <div class="step-how-body">
+                    {% if s.how %}<p>{{ s.how }}</p>{% endif %}
+                    {% if s.official_link %}
+                      <p><a href="{{ s.official_link }}" target="_blank" rel="noopener">{{ t('official_website') }}</a></p>
+                    {% endif %}
+                    {% if s.verified_on %}
+                      <span class="verified-pill ok">{{ t('verified_on') }}: {{ s.verified_on }}</span>
+                    {% endif %}
+                  </div>
+                </details>
+              {% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ol>
+
+      {% if has_unverified %}
+        <p class="unverified-note"><span class="verified-pill">{{ t('not_verified_yet') }}</span></p>
+      {% endif %}
+    </section>
+  {% endif %}
+
+  {% set ready_rs = ((current_entrepreneur.readiness.working_capital_lakh | default(0)) * 100000) | int if current_entrepreneur else 0 %}
+  <details class="card why-details">
+    <summary class="why-summary">{{ t('why_we_think_this') }}</summary>
+    <div class="why-body">
+      <p>{{ t('reason_applied') if applied else match.reason }}</p>
+      {% if match.requirements %}
+        {{ req_list(match.requirements, t) }}
+      {% else %}
+        <p class="hint">{{ t('no_special_reqs') }}</p>
+      {% endif %}
+
+      <div class="money-card">
+        <h4>{{ t('money_needed') }}</h4>
+        <p class="money-plain">
+          {% if match.money.deposit_rs_needed %}
+            {{ t('deposit_colon') }}: <strong>Rs {{ '{:,}'.format(match.money.deposit_rs_needed) }}</strong>.
+            {{ t('keep_ready_colon') }}: <strong>Rs {{ '{:,}'.format(ready_rs) }}</strong>.
+          {% else %}
+            {{ t('no_deposit') }}.
+          {% endif %}
+          {% if match.money.payment_days %}
+            {{ t('payment_in_days') }} {{ match.money.payment_days }} {{ t('days') }}.
+          {% endif %}
+        </p>
+        {% if match.money.note %}<p class="warn" style="margin: 8px 0 0;">{{ match.money.note }}</p>{% endif %}
+      </div>
+
+      {% if not match.verifier.ok %}
+        <div class="warn" style="margin-top: 12px;">
+          <strong>{{ t('verifier_notes') }}</strong>
+          <ul>{% for i in match.verifier.issues %}<li>{{ i }}</li>{% endfor %}</ul>
+        </div>
+      {% endif %}
+    </div>
+  </details>
+
+  {% if match.label != 'ready' or not quotes %}
+    <div class="primary-cta">
+      {% if match.label == 'ready' %}
+        <a class="btn big block" href="{{ url_for('quote_form', jid=job.id) }}">{{ t('create_quotation') }}</a>
+      {% elif match.label == 'prepare' %}
+        <a class="btn big block" href="{{ url_for('profile_edit') }}">{{ t('edit_profile') }}</a>
+      {% else %}
+        <p class="hint">{{ t('not_possible_hint') }}</p>
+      {% endif %}
+      <p class="disclaimer-line">{{ plan.disclaimer if (plan and plan.disclaimer) else t('rules_disclaimer') }}</p>
+    </div>
+  {% endif %}
+
+  {% if quotes %}
+    <section class="card" style="margin-top: 16px;">
+      <h3>{{ t('your_quotations') }}</h3>
+      {% for q in quotes %}
+        <a class="quote-row row between" href="{{ url_for('quotation_view', qid=q.id) }}" style="text-decoration: none; color: inherit;">
+          <span><strong>{{ t('quotation_heading') }} #{{ q.id }}</strong> &middot; Rs {{ '{:,.0f}'.format(q.body.total) }}</span>
+          <span class="badge {{ 'accepted' if q.status == 'accepted' else ('sent' if q.status == 'sent' else 'draft') }}">{{ q.status }}</span>
+        </a>
+      {% endfor %}
+    </section>
+  {% endif %}
+
+  <details class="card why-details">
+    <summary class="why-summary">{{ t('messages_title') }}</summary>
+    <div class="why-body">
+      {% if messages %}
+        <div class="msg-list">
+          {% for m in messages %}
+            <div class="msg-item {{ m.sender_role }}">
+              <div class="meta"><strong>{{ m.sender_name }}</strong> ({{ m.original_lang }})</div>
+              <div class="msg-text">{{ m.original_text }}</div>
+              <button type="button" class="tts-btn translate-btn"
+                      data-text="{{ m.original_text }}" data-source="{{ m.original_lang }}">{{ t('translate') }}</button>
+              <div class="translated-out meta" hidden></div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="hint">{{ t('no_messages') }}</p>
+      {% endif %}
+      <form method="post" action="{{ url_for('post_message', jid=job.id) }}" class="composer" data-loading>
+        <input type="hidden" name="sender_role" value="entrepreneur">
+        <label class="sr-only" for="job-msg-input-{{ job.id }}">{{ t('message_placeholder') }}</label>
+        <input id="job-msg-input-{{ job.id }}" type="text" name="text" placeholder="{{ t('message_placeholder') }}" data-voice required>
+        <button type="submit" class="btn small" style="margin-top: 8px;">{{ t('send') }}</button>
+      </form>
+    </div>
+  </details>
+</div>

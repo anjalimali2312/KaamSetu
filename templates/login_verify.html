@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card auth-card">
+  <h2>{{ t('verify_title') }}</h2>
+  <p class="hint">{{ t('verify_hint') }} <strong>{{ phone }}</strong></p>
+
+  {% if demo_otp and not need_role %}
+    <div class="warn" role="note" style="margin-bottom: 12px;">
+      <strong>{{ t('demo_otp_note') }}:</strong> <span class="otp-code">{{ demo_otp }}</span>
+    </div>
+  {% endif %}
+
+  {% if error %}
+    <p class="error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  {% if locked %}
+    <a class="btn big block" href="{{ url_for('login') }}">{{ t('request_new_otp') }}</a>
+  {% else %}
+    <form method="post" action="{{ url_for('login_verify') }}">
+      {% if not need_role %}
+        <label for="otp-input">{{ t('otp_label') }}</label>
+        <input
+          id="otp-input"
+          name="otp"
+          type="tel"
+          inputmode="numeric"
+          autocomplete="one-time-code"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          placeholder="123456"
+          class="auth-input otp-input"
+          required
+        >
+        <p class="meta" style="margin-top: 6px;">{{ t('attempts_left') }}: {{ remaining }}</p>
+      {% endif %}
+
+      {% if is_new %}
+        <fieldset class="role-fieldset">
+          <legend>{{ t('choose_role_title') }}</legend>
+          <label class="check-item">
+            <input type="radio" name="role" value="entrepreneur" {{ 'required' if need_role }}>
+            <span>{{ t('role_worker') }}</span>
+          </label>
+          <label class="check-item">
+            <input type="radio" name="role" value="client" {{ 'required' if need_role }}>
+            <span>{{ t('role_client') }}</span>
+          </label>
+        </fieldset>
+      {% endif %}
+
+      <button type="submit" class="btn big block" style="margin-top: 14px;">{{ t('verify_and_continue') }}</button>
+    </form>
+
+    <p style="margin-top: 12px; text-align: center;">
+      <a href="{{ url_for('login') }}">{{ t('change_phone') }}</a>
+    </p>
+  {% endif %}
+</section>
+{% endblock %}

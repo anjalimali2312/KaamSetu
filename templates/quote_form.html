@@ -1,0 +1,287 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('create_quotation') }}</h2>
+<p class="meta"><strong>{{ job.card.title }}</strong>{% if job.card.quantity %} &middot; {{ job.card.quantity }}{% endif %}</p>
+
+{% if manual %}
+  <form method="post" class="card" data-loading>
+    <label for="quote-desc">{{ t('quote_prompt_label') }}</label>
+    <textarea id="quote-desc" name="description" rows="6" data-voice required placeholder="{{ t('type_message_hint') }}"></textarea>
+    <button class="btn big block" type="submit" style="margin-top: 12px;"><span class="btn-label">{{ t('create_quotation') }}</span></button>
+  </form>
+  <div class="card row between" style="align-items: center; margin-top: 16px;">
+    <a class="btn alt block" href="{{ url_for('quote_form', jid=job.id) }}">{{ t('qi_use_guided') }}</a>
+  </div>
+{% else %}
+  <div class="progress-wrap" id="qi-progress-wrap">
+    <div class="row between meta" style="margin-bottom: 4px;">
+      <span id="qi-progress-text">{{ t('qi_progress') }} 1 / 7</span>
+      <span id="qi-progress-pct">14%</span>
+    </div>
+    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="14" id="qi-progress-bar">
+      <div class="progress-fill" id="qi-progress-fill" style="width: 14%;"></div>
+    </div>
+  </div>
+
+  <div id="qi-chat" class="chat" aria-live="polite"></div>
+
+  <section id="qi-composer" class="composer onboard-composer" hidden>
+    <p id="qi-prefill-note" class="hint" hidden>{{ t('qi_prefilled_note') }}</p>
+    <p id="qi-suggested-note" class="warn" style="margin-bottom: 10px;" hidden></p>
+    <div id="qi-choices" class="qi-choices" hidden></div>
+
+    <label class="sr-only" for="qi-input">{{ t('type_message_hint') }}</label>
+    <input id="qi-input" type="text" autocomplete="off" placeholder="{{ t('type_message_hint') }}" data-voice>
+
+    <div class="row wrap" style="margin-top: 10px;">
+      <button type="button" id="qi-next-btn" class="btn big" style="flex: 1;">{{ t('qi_next') }}</button>
+      <button type="button" id="qi-skip-btn" class="btn alt">{{ t('qi_skip') }}</button>
+    </div>
+    <button type="button" id="qi-back-summary-btn" class="btn alt small block" style="margin-top: 8px;" hidden>{{ t('qi_back_summary') }}</button>
+  </section>
+
+  <section id="qi-summary" class="confirm-card" hidden>
+    <h3>{{ t('qi_summary_title') }}</h3>
+    <p class="hint">{{ t('qi_summary_hint') }}</p>
+    <p id="qi-summary-error" class="error" role="alert" hidden></p>
+    <ul id="qi-summary-list" class="qi-summary-list"></ul>
+    <button type="button" id="qi-confirm-btn" class="btn big block" style="margin-top: 12px;">{{ t('qi_confirm_generate') }}</button>
+  </section>
+
+  <p id="qi-error" class="error" role="alert"></p>
+
+  <div class="card" style="text-align: center; margin-top: 16px;">
+    <a class="btn alt block" href="{{ url_for('quote_form', jid=job.id, manual=1) }}">
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>{{ t('qi_write_myself') }}</span>
+    </a>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% if not manual %}
+{% block scripts %}
+<script>
+(function () {
+  const JOB_ID = {{ job.id | tojson }};
+  const PROGRESS_WORD = {{ t('qi_progress') | tojson }};
+  const EDIT_WORD = {{ t('qi_edit') | tojson }};
+  const NOT_SET_WORD = {{ t('qi_not_set') | tojson }};
+  const GENERIC_ERR = {{ t('something_wrong') | tojson }};
+
+  const chat = document.getElementById('qi-chat');
+  const composer = document.getElementById('qi-composer');
+  const input = document.getElementById('qi-input');
+  const nextBtn = document.getElementById('qi-next-btn');
+  const skipBtn = document.getElementById('qi-skip-btn');
+  const backSumBtn = document.getElementById('qi-back-summary-btn');
+  const choicesBox = document.getElementById('qi-choices');
+  const prefillNote = document.getElementById('qi-prefill-note');
+  const suggestedNote = document.getElementById('qi-suggested-note');
+  const progressText = document.getElementById('qi-progress-text');
+  const progressPct = document.getElementById('qi-progress-pct');
+  const progressBar = document.getElementById('qi-progress-bar');
+  const progressFill = document.getElementById('qi-progress-fill');
+  const summaryCard = document.getElementById('qi-summary');
+  const summaryList = document.getElementById('qi-summary-list');
+  const summaryErr = document.getElementById('qi-summary-error');
+  const confirmBtn = document.getElementById('qi-confirm-btn');
+  const errEl = document.getElementById('qi-error');
+
+  let answers = {};
+  let currentField = null;
+  let editingFromSummary = false;
+
+  function setProgress(idx, total, pct) {
+    progressText.textContent = PROGRESS_WORD + ' ' + idx + ' / ' + total;
+    progressPct.textContent = pct + '%';
+    progressBar.setAttribute('aria-valuenow', String(pct));
+    progressFill.style.width = pct + '%';
+  }
+
+  function addBubble(role, text) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    div.textContent = text;
+    chat.appendChild(div);
+    div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function renderChoices(choices) {
+    choicesBox.innerHTML = '';
+    if (!choices || choices.length === 0) {
+      choicesBox.hidden = true;
+      return;
+    }
+    choices.forEach((c) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip qi-chip';
+      b.textContent = c;
+      b.addEventListener('click', () => {
+        input.value = c;
+        submitAnswer(false);
+      });
+      choicesBox.appendChild(b);
+    });
+    choicesBox.hidden = false;
+  }
+
+  function showQuestion(data) {
+    summaryCard.hidden = true;
+    composer.hidden = false;
+    currentField = data.field;
+    setProgress(data.index, data.total, data.progress_pct);
+    addBubble('assistant', data.question);
+
+    const existing = answers[currentField.key];
+    input.value = existing !== undefined ? existing : (data.prefilled || '');
+    prefillNote.hidden = !data.prefilled;
+    if (data.suggested_note) {
+      suggestedNote.textContent = data.suggested_note;
+      suggestedNote.hidden = false;
+    } else {
+      suggestedNote.hidden = true;
+    }
+    backSumBtn.hidden = !editingFromSummary;
+    renderChoices(data.choices || []);
+    input.focus();
+  }
+
+  async function loadSummary() {
+    errEl.textContent = '';
+    summaryErr.hidden = true;
+    composer.hidden = true;
+    const res = await fetch('/api/quote-interview/confirm', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ job_id: JOB_ID, answers, generate: false }),
+    });
+    const data = await res.json().catch(() => ({}));
+    summaryList.innerHTML = '';
+    (data.summary || []).forEach((row) => {
+      const li = document.createElement('li');
+      li.className = 'qi-summary-row' + (row.required && !row.value ? ' is-missing' : '');
+      const left = document.createElement('div');
+      const lbl = document.createElement('div');
+      lbl.className = 'meta';
+      lbl.textContent = row.label + (row.required ? ' *' : '');
+      const val = document.createElement('strong');
+      val.textContent = row.value || NOT_SET_WORD;
+      left.appendChild(lbl);
+      left.appendChild(val);
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'btn alt small';
+      editBtn.textContent = EDIT_WORD;
+      editBtn.addEventListener('click', () => editField(row.key));
+
+      li.appendChild(left);
+      li.appendChild(editBtn);
+      summaryList.appendChild(li);
+    });
+
+    if (!res.ok) {
+      summaryErr.textContent = data.error || GENERIC_ERR;
+      summaryErr.hidden = false;
+      confirmBtn.disabled = true;
+    } else {
+      confirmBtn.disabled = false;
+    }
+    setProgress(progressFill.parentElement ? (data.summary || []).length : 1, (data.summary || []).length || 1, 100);
+    summaryCard.hidden = false;
+    summaryCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  async function fetchNext(payload) {
+    errEl.textContent = '';
+    nextBtn.disabled = true;
+    skipBtn.disabled = true;
+    try {
+      const res = await fetch('/api/quote-interview/next', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.assign({ job_id: JOB_ID, answers }, payload || {})),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        errEl.textContent = data.error || GENERIC_ERR;
+        return;
+      }
+      answers = data.answers || answers;
+      if (data.done || (editingFromSummary && payload && payload.field_key)) {
+        editingFromSummary = false;
+        await loadSummary();
+      } else {
+        showQuestion(data);
+      }
+    } catch (_) {
+      errEl.textContent = GENERIC_ERR;
+    } finally {
+      nextBtn.disabled = false;
+      skipBtn.disabled = false;
+    }
+  }
+
+  function submitAnswer(isSkip) {
+    if (!currentField) return;
+    const val = isSkip ? '' : input.value.trim();
+    if (!isSkip && !val) {
+      input.focus();
+      return;
+    }
+    addBubble('user', isSkip ? {{ t('qi_skip') | tojson }} : val);
+    fetchNext({ field_key: currentField.key, answer: val, skip: isSkip });
+  }
+
+  function editField(key) {
+    editingFromSummary = true;
+    fetchNext({ edit_key: key });
+  }
+
+  nextBtn.addEventListener('click', () => submitAnswer(false));
+  skipBtn.addEventListener('click', () => submitAnswer(true));
+  backSumBtn.addEventListener('click', () => {
+    editingFromSummary = false;
+    loadSummary();
+  });
+  input.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter') {
+      ev.preventDefault();
+      submitAnswer(false);
+    }
+  });
+
+  confirmBtn.addEventListener('click', async () => {
+    confirmBtn.disabled = true;
+    confirmBtn.classList.add('is-loading');
+    summaryErr.hidden = true;
+    try {
+      const res = await fetch('/api/quote-interview/confirm', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ job_id: JOB_ID, answers, generate: true }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.redirect) {
+        window.location = data.redirect;
+        return;
+      }
+      summaryErr.textContent = data.error || GENERIC_ERR;
+      summaryErr.hidden = false;
+    } catch (_) {
+      summaryErr.textContent = GENERIC_ERR;
+      summaryErr.hidden = false;
+    } finally {
+      confirmBtn.disabled = false;
+      confirmBtn.classList.remove('is-loading');
+    }
+  });
+
+  // Start the guided interview
+  fetchNext({});
+})();
+</script>
+{% endblock %}
+{% endif %}

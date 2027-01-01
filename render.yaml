@@ -1,0 +1,28 @@
+services:
+  - type: web
+    name: kaamsetu
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT app:app
+    healthCheckPath: /health
+    disk:
+      name: kaamsetu-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DB_PATH
+        value: /var/data/kaamsetu.db
+      - key: UPLOAD_DIR
+        value: /var/data/uploads
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.1-flash-lite
+      - key: SPEECH_PROVIDER
+        value: auto
+      - key: SARVAM_API_KEY
+        sync: false

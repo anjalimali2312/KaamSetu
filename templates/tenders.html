@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('tenders') }}</h2>
+<section class="card">
+  <h3>{{ t('read_tender_title') }}</h3>
+  <p class="hint">{{ t('read_tender_hint') }}</p>
+  <form method="post" enctype="multipart/form-data" data-loading>
+    <label class="sr-only" for="tender-text">{{ t('paste_tender_placeholder') }}</label>
+    <textarea id="tender-text" name="text" rows="6" placeholder="{{ t('paste_tender_placeholder') }}"></textarea>
+    <label for="tender-file">{{ t('upload_pdf_label') }}</label>
+    <input id="tender-file" type="file" name="file" accept=".pdf,.txt">
+    <button class="btn big block" type="submit" style="margin-top: 12px;"><span class="btn-label">{{ t('extract_requirements') }}</span></button>
+  </form>
+</section>
+
+<section id="my-tenders">
+  <h3 style="margin-top: 20px;">{{ t('my_tenders') }}</h3>
+  {% for t_ in my_tenders %}
+  <a class="card row between" style="align-items: center;" href="{{ url_for('job_detail', jid=t_.id) }}">
+    <div>
+      <strong>{{ t_.card.title }}</strong>
+      <div class="meta">
+        {{ t('tender_submitted_for_interpretation') if t_.interpreted_at else t('tender_opened') }}
+        · {{ t_.card.requirements | length }} {{ t('requirements_extracted') }}
+      </div>
+    </div>
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+  </a>
+  {% else %}
+  <div class="empty-state"><p>{{ t('no_my_tenders') }}</p></div>
+  {% endfor %}
+</section>
+
+<section id="demo-tenders">
+  <h3 style="margin-top: 20px;">{{ t('demo_tenders') }}</h3>
+  {% for t_ in demo_tenders %}
+  <a class="card row between" style="align-items: center;" href="{{ url_for('job_detail', jid=t_.id) }}">
+    <div>
+      <strong>{{ t_.card.title }}</strong>
+      <div class="meta">{{ t_.card.requirements | length }} {{ t('requirements_extracted') }}</div>
+    </div>
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+  </a>
+  {% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+    <p>{{ t('no_tenders_yet') }}</p>
+  </div>
+  {% endfor %}
+</section>
+{% endblock %}

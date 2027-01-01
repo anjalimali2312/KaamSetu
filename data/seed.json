@@ -1,0 +1,166 @@
+{
+  "_note": "ALL DATA BELOW IS DEMO DATA. Names, organisations and tender notices are fictional.",
+  "entrepreneurs": [
+    {
+      "name": "Rekha Patil", "language": "mr", "district": "Satara", "trade": "tailoring",
+      "capability": {
+        "trade": "tailoring", "years_experience": 6, "team_size": 6,
+        "equipment": ["8 sewing machines", "2 overlock machines"],
+        "past_clients": ["local boutiques", "informal school uniform orders"],
+        "largest_past_job_lakh": 1.0
+      },
+      "readiness": {
+        "udyam": false, "gst": false, "pan": true, "bank_account": true, "fssai": false,
+        "certificates": [], "annual_turnover_lakh": 3.5, "working_capital_lakh": 0.5
+      }
+    },
+    {
+      "name": "Suresh Jadhav", "language": "mr", "district": "Pune", "trade": "fabrication",
+      "capability": {
+        "trade": "fabrication", "years_experience": 12, "team_size": 8,
+        "equipment": ["3 welding machines", "angle grinders", "cutting machine"],
+        "past_clients": ["housing societies", "private schools"],
+        "largest_past_job_lakh": 2.0
+      },
+      "readiness": {
+        "udyam": false, "gst": false, "pan": true, "bank_account": true, "fssai": false,
+        "certificates": [], "annual_turnover_lakh": 4.0, "working_capital_lakh": 0.3
+      }
+    },
+    {
+      "name": "Sunanda Shinde", "language": "mr", "district": "Nashik", "trade": "catering",
+      "capability": {
+        "trade": "catering", "years_experience": 5, "team_size": 4,
+        "equipment": ["gas burners", "large vessels"],
+        "past_clients": ["family events", "a coaching class"],
+        "largest_past_job_lakh": 0.4
+      },
+      "readiness": {
+        "udyam": false, "gst": false, "pan": true, "bank_account": true, "fssai": false,
+        "certificates": [], "annual_turnover_lakh": 2.0, "working_capital_lakh": 0.2
+      }
+    }
+  ],
+  "clients": [
+    {"name": "Sunrise English School (demo)", "type": "school", "location": "Pune"},
+    {"name": "Shivneri Housing Society (demo)", "type": "housing society", "location": "Pune"},
+    {"name": "Gokul Cafe (demo)", "type": "shop", "location": "Satara"},
+    {"name": "Sample Municipal Department (demo)", "type": "government", "location": "Pune"}
+  ],
+  "jobs": [
+    {
+      "client_id": 1, "source": "private",
+      "card": {
+        "title": "School uniforms: 300 sets", "work_type": "tailoring", "quantity": "300 sets",
+        "location": "Pune", "deadline": "2027-03-15", "budget_rs": [90000, 120000],
+        "requirements": [
+          {"id": "r1", "type": "experience", "text": "At least 2 years of uniform stitching experience",
+           "threshold": 2, "severity": "blocking", "source_quote": ""}
+        ],
+        "money": {"emd_rs": 0, "emd_exempt_if_udyam": false, "payment_days": 30}
+      }
+    },
+    {
+      "client_id": 1, "source": "private",
+      "card": {
+        "title": "Hospital staff scrubs: 150 sets", "work_type": "tailoring", "quantity": "150 sets",
+        "location": "Pune", "deadline": "2027-02-20", "budget_rs": [60000, 80000],
+        "requirements": [
+          {"id": "r1", "type": "registration", "name": "gst", "text": "GST invoice required",
+           "severity": "fixable", "source_quote": ""}
+        ],
+        "money": {"emd_rs": 0, "emd_exempt_if_udyam": false, "payment_days": 30}
+      }
+    },
+    {
+      "client_id": 2, "source": "private",
+      "card": {
+        "title": "Main gate grill and shutter repair", "work_type": "fabrication", "quantity": "1 gate, 2 shutters",
+        "location": "Pune", "deadline": "2027-01-31", "budget_rs": [25000, 40000],
+        "requirements": [], "money": {"emd_rs": 0, "emd_exempt_if_udyam": false, "payment_days": 15}
+      }
+    },
+    {
+      "client_id": 2, "source": "private",
+      "card": {
+        "title": "Staircase railing: 40 metres", "work_type": "fabrication", "quantity": "40 metres",
+        "location": "Pune", "deadline": "2027-02-28", "budget_rs": [80000, 110000],
+        "requirements": [
+          {"id": "r1", "type": "experience", "text": "At least 3 years of fabrication experience",
+           "threshold": 3, "severity": "blocking", "source_quote": ""}
+        ],
+        "money": {"emd_rs": 0, "emd_exempt_if_udyam": false, "payment_days": 30}
+      }
+    },
+    {
+      "client_id": 1, "source": "private",
+      "card": {
+        "title": "School compound gate fabrication", "work_type": "fabrication", "quantity": "2 gates",
+        "location": "Pune", "deadline": "2027-03-10", "budget_rs": [120000, 160000],
+        "requirements": [
+          {"id": "r1", "type": "registration", "name": "gst", "text": "GST invoice required",
+           "severity": "fixable", "source_quote": ""}
+        ],
+        "money": {"emd_rs": 0, "emd_exempt_if_udyam": false, "payment_days": 45}
+      }
+    },
+    {
+      "client_id": 3, "source": "private",
+      "card": {
+        "title": "Event lunch for 150 guests", "work_type": "catering", "quantity": "150 guests",
+        "location": "Nashik", "deadline": "2027-01-18", "budget_rs": [30000, 40000],
+        "requirements": [], "money": {"emd_rs": 0, "emd_exempt_if_udyam": false, "payment_days": 7}
+      }
+    },
+    {
+      "client_id": 3, "source": "private",
+      "card": {
+        "title": "Daily office tiffin supply: 60 meals", "work_type": "catering", "quantity": "60 meals per day",
+        "location": "Nashik", "deadline": "2027-02-01", "budget_rs": [90000, 110000],
+        "requirements": [
+          {"id": "r1", "type": "registration", "name": "fssai", "text": "FSSAI registration required",
+           "severity": "fixable", "source_quote": ""}
+        ],
+        "money": {"emd_rs": 0, "emd_exempt_if_udyam": false, "payment_days": 30}
+      }
+    },
+    {
+      "client_id": 4, "source": "tender", "is_demo": true,
+      "source_text": "DEMO TENDER NOTICE - Supply of 1,200 school uniform sets. Bidders must be registered on the Udyam portal. Bidders must hold a valid GST registration. The bidder's annual turnover in the last financial year must be at least Rs 3 lakh. The bidder must have at least 3 years of experience in garment manufacturing. Earnest money deposit of Rs 25,000 is required; micro and small enterprises registered on Udyam are exempt from the earnest money deposit. Delivery within 60 days of work order. Payment within 45 days of delivery.",
+      "card": {
+        "title": "TENDER (demo): Supply of 1,200 school uniform sets", "work_type": "tailoring",
+        "quantity": "1,200 sets", "location": "Pune", "deadline": "2027-02-15", "budget_rs": [360000, 480000],
+        "requirements": [
+          {"id": "r1", "type": "registration", "name": "udyam", "text": "Udyam registration",
+           "severity": "fixable", "source_quote": "Bidders must be registered on the Udyam portal"},
+          {"id": "r2", "type": "registration", "name": "gst", "text": "Valid GST registration",
+           "severity": "fixable", "source_quote": "Bidders must hold a valid GST registration"},
+          {"id": "r3", "type": "turnover", "threshold": 3, "text": "Annual turnover of at least Rs 3 lakh",
+           "severity": "blocking", "source_quote": "The bidder's annual turnover in the last financial year must be at least Rs 3 lakh"},
+          {"id": "r4", "type": "experience", "threshold": 3, "text": "At least 3 years of experience in garment manufacturing",
+           "severity": "blocking", "source_quote": "The bidder must have at least 3 years of experience in garment manufacturing"}
+        ],
+        "money": {"emd_rs": 25000, "emd_exempt_if_udyam": true, "payment_days": 45}
+      }
+    },
+    {
+      "client_id": 4, "source": "tender", "is_demo": true,
+      "source_text": "DEMO TENDER NOTICE - Annual maintenance of steel gates, grills and shutters in municipal buildings. The bidder's average annual turnover must be at least Rs 15 lakh. The bidder must have at least 5 years of experience in steel fabrication. The bidder must have completed at least one similar work of value Rs 5 lakh or more. The supervisor must hold a valid welding skill certificate. Earnest money deposit of Rs 40,000 is required. Payment within 60 days of invoice.",
+      "card": {
+        "title": "TENDER (demo): Annual maintenance of steel gates and grills", "work_type": "fabrication",
+        "quantity": "Municipal buildings", "location": "Pune", "deadline": "2027-02-28", "budget_rs": [500000, 700000],
+        "requirements": [
+          {"id": "r1", "type": "turnover", "threshold": 15, "text": "Average annual turnover of at least Rs 15 lakh",
+           "severity": "blocking", "source_quote": "The bidder's average annual turnover must be at least Rs 15 lakh"},
+          {"id": "r2", "type": "experience", "threshold": 5, "text": "At least 5 years of experience in steel fabrication",
+           "severity": "blocking", "source_quote": "The bidder must have at least 5 years of experience in steel fabrication"},
+          {"id": "r3", "type": "past_work_value", "threshold": 5, "text": "One similar completed work of Rs 5 lakh or more",
+           "severity": "blocking", "source_quote": "The bidder must have completed at least one similar work of value Rs 5 lakh or more"},
+          {"id": "r4", "type": "certificate", "name": "welding", "text": "Valid welding skill certificate",
+           "severity": "fixable", "source_quote": "The supervisor must hold a valid welding skill certificate"}
+        ],
+        "money": {"emd_rs": 40000, "emd_exempt_if_udyam": false, "payment_days": 60}
+      }
+    }
+  ]
+}

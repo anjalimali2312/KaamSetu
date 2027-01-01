@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row between" style="align-items: center; flex-wrap: wrap;">
+  <h2>{{ e.name }} <small>({{ e.trade }}{% if e.district %}, {{ e.district }}{% endif %})</small></h2>
+  <a class="btn alt small" href="{{ url_for('profile_edit') }}">{{ t('edit_profile') }}</a>
+</div>
+
+{% set reg_keys = ['udyam', 'gst', 'pan', 'bank_account', 'fssai'] %}
+{% set done_count = reg_keys | select('in', e.readiness | dictsort | selectattr('1') | map(attribute='0') | list) | list | length %}
+
+<div class="grid2">
+  <section class="card">
+    <h3>{{ t('capability') }}</h3>
+    <ul class="readiness-list">
+      <li><span>{{ t('years_experience') }}</span><strong>{{ e.capability.years_experience }}</strong></li>
+      <li><span>{{ t('team_size') }}</span><strong>{{ e.capability.team_size }}</strong></li>
+      <li><span>{{ t('equipment') }}</span><strong>{{ e.capability.equipment | join(', ') or '-' }}</strong></li>
+      <li><span>{{ t('past_clients') }}</span><strong>{{ e.capability.past_clients | join(', ') or '-' }}</strong></li>
+      <li><span>{{ t('largest_past_job') }}</span><strong>Rs {{ e.capability.largest_past_job_lakh }} lakh</strong></li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h3>{{ t('business_readiness') }}</h3>
+    <div class="progress-wrap">
+      <div class="row between meta" style="margin-bottom: 4px;">
+        <span>{{ t('readiness_score') }}</span>
+        <strong>{{ done_count }} {{ t('of_completed') }} 5 {{ t('done_word') }}</strong>
+      </div>
+      <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="5" aria-valuenow="{{ done_count }}">
+        <div class="progress-fill" style="width: {{ (done_count * 20) }}%;"></div>
+      </div>
+    </div>
+    <ul class="readiness-list">
+      {% for k in reg_keys %}
+        <li>
+          <span>{{ k | upper | replace('_', ' ') }}</span>
+          <span class="badge {{ 'ready' if e.readiness[k] else 'prepare' }}">{{ t('yes') if e.readiness[k] else t('no') }}</span>
+        </li>
+      {% endfor %}
+      <li><span>{{ t('certificates') }}</span><strong>{{ e.readiness.certificates | join(', ') or t('none') }}</strong></li>
+      <li><span>{{ t('annual_turnover') }}</span><strong>Rs {{ e.readiness.annual_turnover_lakh }} lakh</strong></li>
+      <li><span>{{ t('working_capital') }}</span><strong>Rs {{ e.readiness.working_capital_lakh }} lakh</strong></li>
+    </ul>
+    <a class="btn small block" style="margin-top: 10px;" href="{{ url_for('profile_edit') }}">{{ t('update_udyam_gst') }}</a>
+  </section>
+</div>
+
+<section class="card">
+  <h3>{{ t('photo_evidence') }}</h3>
+  <p class="hint">{{ t('photo_evidence_hint') }}</p>
+  <form method="post" action="{{ url_for('upload_evidence') }}" enctype="multipart/form-data" data-loading>
+    <label for="evidence-photo">{{ t('photo_label') }}</label>
+    <input id="evidence-photo" type="file" name="photo" accept="image/*" required>
+    <label for="evidence-note">{{ t('short_note_optional') }}</label>
+    <input id="evidence-note" type="text" name="note" placeholder="{{ t('note_placeholder') }}" data-voice>
+    <button type="submit" class="btn block" style="margin-top: 12px;"><span class="btn-label">{{ t('upload_evidence') }}</span></button>
+  </form>
+</section>
+
+<h3 style="margin-top: 20px;">{{ t('portfolio') }}</h3>
+{% if portfolio %}
+  {% for p in portfolio %}
+    <article class="card">
+      <div class="row between" style="align-items: center; flex-wrap: wrap;">
+        <div class="row wrap" style="align-items: center;">
+          <strong>{{ p.title }}</strong>
+          {% if p.verified %}
+            <span class="badge ready">{{ t('verified') }}</span>
+          {% else %}
+            <span class="badge prepare">{{ t('self_reported') }}</span>
+          {% endif %}
+        </div>
+        {% if p.details.kind %}
+          <span class="meta">{{ p.details.kind | replace('_', ' ') }}</span>
+        {% endif %}
+      </div>
+      {% if p.details.image_file %}
+        <div class="evidence-preview">
+          <img src="{{ url_for('uploaded_file', filename=p.details.image_file) }}" alt="{{ p.title }}">
+        </div>
+      {% endif %}
+      {% if p.details.photos and p.details.photos | length > 1 %}
+        <div class="evidence-strip">
+          {% for fname in p.details.photos[1:] %}
+            <img src="{{ url_for('uploaded_file', filename=fname) }}" alt="{{ p.title }}">
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div class="meta">
+        {% if p.details.quantity %}{{ p.details.quantity }}{% endif %}
+        {% if p.details.score is defined and p.details.score is not none %}
+          {% if p.details.quantity %} &middot; {% endif %}{{ t('rated') }} {{ p.details.score }}/5
+        {% endif %}
+        {% if p.details.amount_rs is not none and p.details.amount_rs is defined %}
+          &middot; Rs {{ '{:,.0f}'.format(p.details.amount_rs) }}
+        {% endif %}
+        {% if p.details.date %} &middot; {{ p.details.date }}{% endif %}
+        {% if p.details.issuer %} &middot; {{ p.details.issuer }}{% endif %}
+      </div>
+      {% if p.details.story %}<p style="margin-top: 6px;">{{ p.details.story }}</p>
+      {% elif p.details.summary %}<p style="margin-top: 6px;">{{ p.details.summary }}</p>{% endif %}
+      {% if p.details.client_note %}<blockquote>{{ p.details.client_note }}</blockquote>{% endif %}
+    </article>
+  {% endfor %}
+{% else %}
+  <div class="empty-state">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>
+    <p>{{ t('no_portfolio') }}</p>
+  </div>
+{% endif %}
+{% endblock %}

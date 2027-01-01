@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('post_need') }}</h2>
+<form method="post" class="card" data-loading>
+  <label for="client-need-text">{{ t('client_post_label') }}</label>
+  <textarea id="client-need-text" name="text" rows="6" data-voice required placeholder="{{ t('client_post_placeholder') }}"></textarea>
+  <button class="btn big block" type="submit" style="margin-top: 12px;"><span class="btn-label">{{ t('send') }}</span></button>
+</form>
+{% endblock %}

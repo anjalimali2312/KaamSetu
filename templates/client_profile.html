@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row between" style="align-items: center; flex-wrap: wrap;">
+  <h2>{{ t('client_profile_title') }}</h2>
+  <a class="btn small" href="{{ url_for('client_post') }}">{{ t('post_need') }}</a>
+</div>
+
+<div class="grid3" style="margin: 12px 0;">
+  <div class="card" style="text-align: center; margin: 0;">
+    <div style="font-size: 1.7rem; font-weight: 800; color: var(--brand);">{{ posts_count }}</div>
+    <div class="meta">{{ t('posts_count') }}</div>
+  </div>
+  <div class="card" style="text-align: center; margin: 0;">
+    <div style="font-size: 1.7rem; font-weight: 800; color: var(--brand);">{{ quotes_count }}</div>
+    <div class="meta">{{ t('quotes_received') }}</div>
+  </div>
+  <div class="card" style="text-align: center; margin: 0;">
+    <div style="font-size: 1.7rem; font-weight: 800; color: var(--brand);">{{ completed_count }}</div>
+    <div class="meta">{{ t('jobs_completed') }}</div>
+  </div>
+</div>
+
+<section class="card">
+  <form method="post" action="{{ url_for('client_profile') }}">
+    <label for="cp-name">{{ t('org_name') }}</label>
+    <input id="cp-name" type="text" name="name" value="{{ client_obj.name }}" required>
+
+    <label for="cp-type">{{ t('org_type') }}</label>
+    <select id="cp-type" name="type">
+      {% set types = [
+        ('school', t('type_school')),
+        ('housing society', t('type_society')),
+        ('shop', t('type_shop')),
+        ('business', t('type_business')),
+        ('other', t('type_other')),
+      ] %}
+      {% for val, lbl in types %}
+        <option value="{{ val }}" {{ 'selected' if client_obj.type == val }}>{{ lbl }}</option>
+      {% endfor %}
+    </select>
+
+    <label for="cp-location">{{ t('location_label') }}</label>
+    <input id="cp-location" type="text" name="location" value="{{ client_obj.location or '' }}" data-voice>
+
+    <div class="row wrap" style="margin-top: 16px;">
+      <button type="submit" class="btn big">{{ t('save_profile') }}</button>
+      <a class="btn alt" href="{{ url_for('client_posts') }}">{{ t('my_posts') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% macro badge(label, t) %}
+  <span class="badge {{ label }}">
+    {% if label in ('ready', 'applied') %}
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+    {% elif label == 'prepare' %}
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2.5"/></svg>
+    {% else %}
+      <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+    {% endif %}
+    <span>{{ t('label_' + label) }}</span>
+  </span>
+{% endmacro %}
+
+{% macro req_list(requirements, t) %}
+  <ul class="reqs">
+    {% for r in requirements %}
+      <li class="req-item {{ 'met' if r.met else ('unmet' if r.met == false else 'unknown') }}">
+        <span class="req-icon" aria-hidden="true">{% if r.met %}&#10003;{% elif r.met == false %}&#10007;{% else %}?{% endif %}</span>
+        <div class="req-body">
+          <div class="req-text">{{ r.text }}</div>
+          {% if r.gap %}<div class="gap">{{ r.gap }}</div>{% endif %}
+          {% if r.quote %}
+            <blockquote class="tender-quote">
+              <span class="quote-caption">{{ t('from_the_tender') }}</span>
+              &ldquo;{{ r.quote }}&rdquo;
+            </blockquote>
+          {% endif %}
+        </div>
+      </li>
+    {% endfor %}
+  </ul>
+{% endmacro %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ t('edit_quotation') }} &mdash; {{ t('quotation_heading') }} #{{ q.id }}</h2>
+<p class="meta">{{ e.name }} &middot; {{ job.card.title }}</p>
+
+<form method="post" class="card" id="quote-edit-form" data-loading>
+  <label for="intro-msg">{{ t('intro_message') }}</label>
+  <textarea id="intro-msg" name="intro_message" rows="3" data-voice>{{ q.body.intro_message }}</textarea>
+
+  <h3 style="margin-top: 20px;">{{ t('line_items') }}</h3>
+  <div id="line-items">
+    {% for it in q.body['items'] %}
+      <div class="line-item card">
+        <label>{{ t('description') }}
+          <input type="text" name="item_description" value="{{ it.description }}" data-voice required>
+        </label>
+        <div class="grid3">
+          <label>{{ t('qty') }}
+            <input type="number" step="any" min="0" name="item_qty" value="{{ it.qty }}" class="li-qty">
+          </label>
+          <label>{{ t('unit') }}
+            <input type="text" name="item_unit" value="{{ it.unit }}">
+          </label>
+          <label>{{ t('unit_price') }} (Rs)
+            <input type="number" step="any" min="0" name="item_unit_price" value="{{ it.unit_price }}" class="li-price">
+          </label>
+        </div>
+        <div class="row between" style="margin-top: 8px; align-items: center;">
+          <span class="meta">{{ t('amount') }}: Rs <strong class="li-amt">{{ '{:,.0f}'.format(it.amount) }}</strong></span>
+          <button type="button" class="btn alt small li-remove">{{ t('remove') }}</button>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+  <button type="button" id="add-item-btn" class="btn alt small">+ {{ t('add_line_item') }}</button>
+  <p style="margin-top: 12px; font-size: 1.125rem;"><strong>{{ t('total') }}: Rs <span id="quote-total">{{ '{:,.0f}'.format(q.body.total) }}</span></strong></p>
+
+  <div class="grid2">
+    <label>{{ t('advance') }} (%)
+      <input type="number" step="any" min="0" max="100" name="advance_pct" value="{{ q.body.advance_pct }}">
+    </label>
+    <label>{{ t('validity_days') }}
+      <input type="number" min="1" name="validity_days" value="{{ q.body.validity_days }}">
+    </label>
+  </div>
+  <label for="pay-terms">{{ t('payment_terms') }}</label>
+  <input id="pay-terms" type="text" name="payment_terms" value="{{ q.body.payment_terms }}" data-voice>
+
+  <div class="row wrap" style="margin-top: 16px;">
+    <button type="submit" name="action" value="send" class="btn big">{{ t('save_and_send') }}</button>
+    <button type="submit" name="action" value="save" class="btn alt">{{ t('save_draft') }}</button>
+    <a class="btn alt" href="{{ url_for('quotation_view', qid=q.id) }}">{{ t('cancel') }}</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const container = document.getElementById('line-items');
+  const totalEl = document.getElementById('quote-total');
+
+  function recalc() {
+    let total = 0;
+    container.querySelectorAll('.line-item').forEach((row) => {
+      const qty = parseFloat(row.querySelector('.li-qty').value) || 0;
+      const price = parseFloat(row.querySelector('.li-price').value) || 0;
+      const amt = qty * price;
+      row.querySelector('.li-amt').textContent = amt.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+      total += amt;
+    });
+    totalEl.textContent = total.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  }
+
+  container.addEventListener('input', (e) => {
+    if (e.target.classList.contains('li-qty') || e.target.classList.contains('li-price')) recalc();
+  });
+  container.addEventListener('click', (e) => {
+    if (e.target.classList.contains('li-remove')) {
+      e.target.closest('.line-item').remove();
+      recalc();
+    }
+  });
+
+  document.getElementById('add-item-btn').addEventListener('click', () => {
+    const div = document.createElement('div');
+    div.className = 'line-item card';
+    div.innerHTML =
+      '<label>{{ t("description") }}<input type="text" name="item_description" data-voice required></label>' +
+      '<div class="grid3">' +
+      '<label>{{ t("qty") }}<input type="number" step="any" min="0" name="item_qty" value="1" class="li-qty"></label>' +
+      '<label>{{ t("unit") }}<input type="text" name="item_unit" value="lot"></label>' +
+      '<label>{{ t("unit_price") }} (Rs)<input type="number" step="any" min="0" name="item_unit_price" value="0" class="li-price"></label>' +
+      '</div>' +
+      '<div class="row between" style="margin-top:8px;align-items:center;"><span class="meta">{{ t("amount") }}: Rs <strong class="li-amt">0</strong></span>' +
+      '<button type="button" class="btn alt small li-remove">{{ t("remove") }}</button></div>';
+    container.appendChild(div);
+    if (window.kaamsetuInitVoice) {
+      div.querySelectorAll('[data-voice]').forEach((f) => window.kaamsetuInitVoice(f));
+    }
+    recalc();
+  });
+})();
+</script>
+{% endblock %}

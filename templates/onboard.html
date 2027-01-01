@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row between" style="align-items: center;">
+  <h2>{{ t('start_interview') }}</h2>
+  <label class="tts-toggle">
+    <input type="checkbox" id="auto-tts" checked>
+    <span>{{ t('read_aloud') }}</span>
+  </label>
+</div>
+
+<div class="progress-wrap" aria-label="{{ t('interview_progress') }}">
+  <div class="row between meta" style="margin-bottom: 4px;">
+    <span>{{ t('interview_progress') }}</span>
+    <span id="progress-label">1 / 12</span>
+  </div>
+  <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="12" aria-valuenow="1" id="progress-bar">
+    <div class="progress-fill" id="progress-fill" style="width: 8%;"></div>
+  </div>
+</div>
+
+<div id="chat" class="chat" aria-live="polite">
+  {% for m in history %}
+    <div class="msg {{ m.role }}">{{ m.text }}</div>
+  {% endfor %}
+</div>
+
+<div id="typing-indicator" class="msg assistant" hidden aria-label="{{ t('working_ai') }}">
+  <span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+</div>
+
+<form id="chat-form" class="composer onboard-composer">
+  <label class="sr-only" for="chat-input">{{ t('type_message_hint') }}</label>
+  <input id="chat-input" name="message" type="text" autocomplete="off" placeholder="{{ t('type_message_hint') }}" data-voice required>
+  <button type="submit" id="chat-send-btn" class="btn block" style="margin-top: 8px;">{{ t('send') }}</button>
+</form>
+
+<section id="confirm-box" class="confirm-card" hidden>
+  <h3>{{ t('confirm_profile_title') }}</h3>
+  <p class="hint">{{ t('confirm_profile_hint') }}</p>
+  <ul id="confirm-summary" class="profile-kv"></ul>
+  <button id="confirm-btn" class="btn big block">{{ t('confirm') }}</button>
+</section>
+
+<p id="chat-error" class="error" role="alert"></p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const TOTAL_STEPS = 12;
+  let stepCount = 1;
+
+  const chat = document.getElementById('chat');
+  const form = document.getElementById('chat-form');
+  const input = document.getElementById('chat-input');
+  const sendBtn = document.getElementById('chat-send-btn');
+  const errorEl = document.getElementById('chat-error');
+  const autoTts = document.getElementById('auto-tts');
+  const typingEl = document.getElementById('typing-indicator');
+  const progressBar = document.getElementById('progress-bar');
+  const progressFill = document.getElementById('progress-fill');
+  const progressLabel = document.getElementById('progress-label');
+  const confirmBox = document.getElementById('confirm-box');
+  const confirmSummary = document.getElementById('confirm-summary');
+  const confirmBtn = document.getElementById('confirm-btn');
+
+  function updateProgress(n, done) {
+    const val = done ? TOTAL_STEPS : Math.min(TOTAL_STEPS, Math.max(1, n));
+    const pct = Math.round((val / TOTAL_STEPS) * 100);
+    progressFill.style.width = pct + '%';
+    progressBar.setAttribute('aria-valuenow', String(val));
+    progressLabel.textContent = val + ' / ' + TOTAL_STEPS;
+  }
+
+  function addMsg(role, text) {
+    const div = document.createElement('div');
+    div.className = 'msg ' + role;
+    div.textContent = text;
+    chat.appendChild(div);
+    if (role === 'assistant' && window.kaamsetuAttachTTS) {
+      window.kaamsetuAttachTTS(div, text);
+      if (autoTts && autoTts.checked && window.kaamsetuSpeak) {
+        window.kaamsetuSpeak(text);
+      }
+    }
+    div.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function renderProfileSummary(profile) {
+    confirmSummary.innerHTML = '';
+    if (!profile) return;
+    const cap = profile.capability || {};
+    const rd = profile.readiness || {};
+    const yes = {{ t('yes') | tojson }};
+    const no = {{ t('no') | tojson }};
+    const lakh = {{ t('lakh_word') | tojson }};
+    const rows = [
+      [{{ t('name_label') | tojson }}, profile.name || '-'],
+      [{{ t('trade_label') | tojson }}, profile.trade || cap.trade || '-'],
+      [{{ t('years_experience') | tojson }}, String(cap.years_experience ?? 0)],
+      [{{ t('team_size') | tojson }}, String(cap.team_size ?? 0)],
+      [{{ t('largest_past_job') | tojson }}, 'Rs ' + (cap.largest_past_job_lakh ?? 0) + ' ' + lakh],
+      [{{ t('annual_turnover') | tojson }}, 'Rs ' + (rd.annual_turnover_lakh ?? 0) + ' ' + lakh],
+      [{{ t('working_capital') | tojson }}, 'Rs ' + (rd.working_capital_lakh ?? 0) + ' ' + lakh],
+      [{{ t('have_udyam') | tojson }}, rd.udyam ? yes : no],
+      [{{ t('have_gst') | tojson }}, rd.gst ? yes : no],
+      [{{ t('have_pan') | tojson }}, rd.pan ? yes : no],
+      [{{ t('have_fssai') | tojson }}, rd.fssai ? yes : no],
+    ];
+    rows.forEach(([k, v]) => {
+      const li = document.createElement('li');
+      const key = document.createElement('span');
+      key.className = 'meta';
+      key.textContent = k;
+      const val = document.createElement('strong');
+      val.textContent = v;
+      li.appendChild(key);
+      li.appendChild(val);
+      confirmSummary.appendChild(li);
+    });
+  }
+
+  form.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const text = input.value.trim();
+    if (!text) return;
+    addMsg('user', text);
+    input.value = '';
+    errorEl.textContent = '';
+    sendBtn.disabled = true;
+    sendBtn.classList.add('is-loading');
+    typingEl.hidden = false;
+    chat.appendChild(typingEl);
+    typingEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    try {
+      const res = await fetch('/api/interview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: text }),
+      });
+      const data = await res.json().catch(() => ({}));
+      typingEl.hidden = true;
+      if (!res.ok) {
+        errorEl.textContent = data.error || window.SPEECH_LABELS.something_wrong;
+        return;
+      }
+      if (data.retry_name) {
+        stepCount = 1;
+        updateProgress(stepCount, false);
+      } else {
+        stepCount += 1;
+        updateProgress(stepCount, data.done);
+      }
+      addMsg('assistant', data.reply);
+      if (data.done) {
+        form.hidden = true;
+        renderProfileSummary(data.profile);
+        confirmBox.hidden = false;
+        confirmBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    } catch (_) {
+      typingEl.hidden = true;
+      errorEl.textContent = window.SPEECH_LABELS.something_wrong;
+    } finally {
+      sendBtn.disabled = false;
+      sendBtn.classList.remove('is-loading');
+    }
+  });
+
+  confirmBtn.addEventListener('click', async () => {
+    confirmBtn.disabled = true;
+    confirmBtn.classList.add('is-loading');
+    errorEl.textContent = '';
+    try {
+      const res = await fetch('/api/interview/confirm', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (data.retry_name) {
+        confirmBox.hidden = true;
+        form.hidden = false;
+        addMsg('assistant', data.reply);
+        updateProgress(1, false);
+        input.focus();
+        return;
+      }
+      if (data.redirect) {
+        window.location = data.redirect;
+        return;
+      }
+      errorEl.textContent = data.error || window.SPEECH_LABELS.something_wrong;
+    } catch (_) {
+      errorEl.textContent = window.SPEECH_LABELS.something_wrong;
+    } finally {
+      confirmBtn.disabled = false;
+      confirmBtn.classList.remove('is-loading');
+    }
+  });
+})();
+</script>
+{% endblock %}

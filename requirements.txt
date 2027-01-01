@@ -1,0 +1,11 @@
+flask>=3.0
+requests>=2.31
+python-dotenv>=1.0
+reportlab>=4.0
+pypdf>=4.0
+pytest>=8.0
+gunicorn>=22.0
+# Optional vector backends for ReadyPath retrieval (falls back to built-in TF-IDF if omitted):
+# faiss-cpu>=1.8
+# numpy>=1.26
+# chromadb>=0.5

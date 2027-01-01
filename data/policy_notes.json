@@ -1,0 +1,73 @@
+{
+  "_note": "PLACEHOLDER NOTES. Before the demo, verify every entry against the official source and fill in 'verified_on'. Do not add figures you have not checked.",
+  "udyam": {
+    "title": "Udyam registration",
+    "summary": "Online registration for micro, small and medium enterprises. Tender documents often mention benefits for registered micro and small enterprises, such as deposit exemptions. Check each tender document for what it actually says.",
+    "tags": ["udyam", "msme", "registration", "mse", "micro", "small"],
+    "official_link": "https://udyamregistration.gov.in",
+    "verified_on": null
+  },
+  "emd_exemption": {
+    "title": "Earnest money deposit (EMD) exemption policy",
+    "summary": "Many government tenders allow registered micro and small enterprises (MSEs) with Udyam registration to claim EMD exemption. Always verify the exact exemption clause and required proof in the tender notice itself.",
+    "tags": ["emd", "deposit", "earnest", "money", "exempt", "exemption", "udyam", "msme"],
+    "official_link": "https://www.msme.gov.in",
+    "verified_on": null
+  },
+  "gst": {
+    "title": "GST registration",
+    "summary": "Whether GST registration is mandatory depends on turnover and type of supply. Some buyers ask for a GST invoice even when you are not required to register.",
+    "tags": ["gst", "tax", "invoice", "registration"],
+    "official_link": "https://www.gst.gov.in",
+    "verified_on": null
+  },
+  "pan": {
+    "title": "PAN card",
+    "summary": "Needed for most business registrations, bank accounts for business and tender bids.",
+    "tags": ["pan", "card", "registration", "income", "tax"],
+    "official_link": "https://www.incometax.gov.in",
+    "verified_on": null
+  },
+  "bank_account": {
+    "title": "Business bank account",
+    "summary": "A bank account in the business name helps with invoices, loans and tender payments.",
+    "tags": ["bank", "account", "payment", "registration"],
+    "official_link": "",
+    "verified_on": null
+  },
+  "fssai": {
+    "title": "FSSAI registration or licence",
+    "summary": "Food businesses need FSSAI registration or a licence depending on size.",
+    "tags": ["fssai", "food", "catering", "licence", "license", "registration"],
+    "official_link": "https://foscos.fssai.gov.in",
+    "verified_on": null
+  },
+  "certificate": {
+    "title": "Certificate for skills you already have",
+    "summary": "Government skill programmes can assess and certify experienced workers (Recognition of Prior Learning). Check which scheme and assessment body covers your trade.",
+    "tags": ["certificate", "skill", "rpl", "prior", "learning", "welding", "tailoring", "hygiene"],
+    "official_link": "https://www.skillindiadigital.gov.in",
+    "verified_on": null
+  },
+  "turnover": {
+    "title": "Building a turnover record",
+    "summary": "Turnover needs invoices and bank records over time. Start documenting every job through bank payments and invoices.",
+    "tags": ["turnover", "annual", "yearly", "revenue", "invoices"],
+    "official_link": "",
+    "verified_on": null
+  },
+  "experience": {
+    "title": "Documenting experience",
+    "summary": "Collect work orders, photos, completion letters and client references to prove years of experience.",
+    "tags": ["experience", "years", "proof", "work", "order"],
+    "official_link": "",
+    "verified_on": null
+  },
+  "past_work_value": {
+    "title": "Larger past work",
+    "summary": "Larger past work can come from subcontracting under an established contractor, then asking for a completion certificate.",
+    "tags": ["past", "work", "value", "similar", "subcontract", "completion"],
+    "official_link": "",
+    "verified_on": null
+  }
+}
